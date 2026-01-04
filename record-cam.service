@@ -1,0 +1,35 @@
+[Unit]
+Description=RTSP Recording for IP-cameras
+After=network-online.target
+Wants=network-online.target
+
+# Adjust this to your actual mount unit
+# For example, if your storage path in /etc/fstab is /mnt/cameras,
+# mount unit will mnt-cameras.mount
+After=mnt-cameras.mount
+Wants=mnt-cameras.mount
+
+[Service]
+Type=simple
+# Adjust this to your cameras ip/hostname, login, pass
+# Launch all three cameras in parallel
+ExecStart=/bin/bash -c "\
+    record-cam.sh camera1 admin 'yourpass1' & \
+    record-cam.sh camera2 admin 'yourpass2' & \
+    record-cam.sh camera3 admin 'yourpass3' & \
+    wait"
+
+# Restart if it crashes or stream drops and ffmpeg exits
+Restart=always
+RestartSec=20
+
+# Limit restarts, max. 5 times / 5min,
+# if more - service will marked as failed.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# Kill gracefully on shutdown
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
